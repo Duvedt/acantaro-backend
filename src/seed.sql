@@ -20,14 +20,13 @@ CREATE TABLE IF NOT EXISTS fincas (
 CREATE TABLE IF NOT EXISTS reservas (
   id INT AUTO_INCREMENT PRIMARY KEY,
   finca_id INT NULL,
-  nombre_cliente VARCHAR(120) NOT NULL,
-  correo VARCHAR(120) NOT NULL,
-  telefono VARCHAR(40) NULL,
-  fecha_ingreso VARCHAR(60) NULL,
-  huespedes INT NULL,
-  notas TEXT NULL,
-  creado_en TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  CONSTRAINT fk_reserva_finca FOREIGN KEY (finca_id) REFERENCES fincas(id) ON DELETE SET NULL
+  nombre_completo VARCHAR(150) NOT NULL,
+  telefono_whatsapp VARCHAR(50) NOT NULL,
+  metodo_pago VARCHAR(80) NULL,
+  fecha_inicio DATE NULL,
+  fecha_fin DATE NULL,
+  notas_requerimientos TEXT NULL,
+  creado_en TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE IF NOT EXISTS pqrs (

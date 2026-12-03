@@ -47,33 +47,76 @@ async function listarFincas(req, res) {
 // POST /api/reservas
 async function crearReserva(req, res) {
   try {
-    const { finca_id, nombre_cliente, correo, telefono, fecha_ingreso, huespedes, notas } = req.body;
+    const nombreCompleto = String(
+      req.body.nombre_completo || req.body.nombre_cliente || req.body.nombre || ""
+    ).trim();
 
-    if (!nombre_cliente || !correo) {
-      return res.status(400).json({ error: "El nombre y el correo son obligatorios" });
+    const telefonoWhatsapp = String(
+      req.body.telefono_whatsapp || req.body.telefono || req.body.whatsapp || ""
+    ).trim();
+
+    if (!nombreCompleto || !telefonoWhatsapp) {
+      return res.status(400).json({
+        ok: false,
+        error: "Nombre completo y teléfono / WhatsApp son obligatorios"
+      });
     }
 
-    const [result] = await pool.query(
-      `INSERT INTO reservas (finca_id, nombre_cliente, correo, telefono, fecha_ingreso, huespedes, notas)
-       VALUES (?, ?, ?, ?, ?, ?, ?)`,
-      [
-        finca_id || null,
-        nombre_cliente.trim(),
-        correo.trim(),
-        telefono || null,
-        fecha_ingreso || null,
-        huespedes ? Number(huespedes) : null,
-        notas || null
-      ]
-    );
+    const fincaIdRaw = req.body.finca_id ?? null;
+    const fincaId =
+      fincaIdRaw !== null && fincaIdRaw !== "" && Number.isFinite(Number(fincaIdRaw))
+        ? Number(fincaIdRaw)
+        : null;
+
+    const metodoPago = String(
+      req.body.metodo_pago || req.body.metodoPago || req.body.pago || ""
+    ).trim() || null;
+
+    const fechaInicio = String(
+      req.body.fecha_inicio || req.body.fechaInicio || req.body.fecha_ingreso || ""
+    ).trim() || null;
+
+    const fechaFin = String(
+      req.body.fecha_fin || req.body.fechaFin || req.body.fecha_salida || ""
+    ).trim() || null;
+
+    const notasRequerimientos = String(
+      req.body.notas_requerimientos || req.body.notas || req.body.comentarios || ""
+    ).trim() || null;
+
+    const sql = `
+      INSERT INTO reservas (
+        finca_id,
+        nombre_completo,
+        telefono_whatsapp,
+        metodo_pago,
+        fecha_inicio,
+        fecha_fin,
+        notas_requerimientos
+      ) VALUES (?, ?, ?, ?, ?, ?, ?)
+    `;
+
+    const [result] = await pool.execute(sql, [
+      fincaId,
+      nombreCompleto,
+      telefonoWhatsapp,
+      metodoPago,
+      fechaInicio,
+      fechaFin,
+      notasRequerimientos
+    ]);
 
     return res.status(201).json({
-      message: "Reserva registrada correctamente",
-      id: result.insertId
+      ok: true,
+      id: result.insertId,
+      message: "Reserva registrada correctamente"
     });
   } catch (error) {
-    console.error("Error al registrar reserva:", error);
-    return res.status(500).json({ error: "Error interno al guardar la reserva" });
+    console.error("Error al guardar reserva:", error);
+    return res.status(500).json({
+      ok: false,
+      error: "Error interno del servidor al guardar la reserva"
+    });
   }
 }
 
