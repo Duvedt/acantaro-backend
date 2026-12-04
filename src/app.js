@@ -11,17 +11,30 @@ const PORT = process.env.PORT || 3000;
 const allowedOrigins = [
   "http://localhost:5500",
   "http://127.0.0.1:5500",
+  "http://localhost:3000",
+  "https://acantaro-11x1ru5rf-duvedt.vercel.app",
   process.env.FRONTEND_ORIGIN
 ].filter(Boolean);
+
+function isVercelOrigin(origin) {
+  try {
+    const parsed = new URL(origin);
+    return parsed.protocol === "https:" && parsed.hostname.endsWith(".vercel.app");
+  } catch {
+    return false;
+  }
+}
 
 app.use(
   cors({
     origin(origin, callback) {
-      if (!origin || allowedOrigins.includes(origin) || origin.endsWith(".vercel.app")) {
+      if (!origin || allowedOrigins.includes(origin) || isVercelOrigin(origin)) {
         return callback(null, true);
       }
-      return callback(new Error("Origen no permitido por CORS"));
-    }
+      return callback(null, false);
+    },
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"]
   })
 );
 
